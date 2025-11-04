@@ -1,0 +1,647 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>리브어스 (Live Earth) — 오늘의 우리가 내일의 지구다</title>
+
+  <!-- Google Font (if offline, browser will fallback) -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --bg:#FBFEFC;
+      --card:#FFFFFF;
+      --accent-1: #2E8B57; /* medium green */
+      --accent-2: #7CC47B; /* light green */
+      --muted:#7a7a7a;
+      --glass: rgba(255,255,255,0.6);
+      --radius:16px;
+      --maxwidth:1100px;
+      --shadow: 0 6px 22px rgba(20,30,20,0.08);
+    }
+    *{box-sizing:border-box}
+    html,body{
+      height:100%;
+      margin:0;
+      font-family: "Inter", system-ui, -apple-system, "Helvetica Neue", "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+      background: linear-gradient(180deg, #F7FFF7 0%, #FBFEFC 100%);
+      color:#123;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      scroll-behavior:smooth;
+    }
+
+    /* Layout */
+    header{
+      position:fixed;
+      left:0; right:0;
+      top:18px;
+      display:flex;
+      justify-content:center;
+      z-index:60;
+      pointer-events:none;
+    }
+    .nav-wrap{
+      pointer-events:auto;
+      background: rgba(255,255,255,0.6);
+      backdrop-filter: blur(6px);
+      border-radius:999px;
+      padding:8px 14px;
+      box-shadow: var(--shadow);
+      display:flex;
+      gap:12px;
+      align-items:center;
+      max-width:calc(var(--maxwidth) - 40px);
+      width:100%;
+      margin:0 20px;
+    }
+    .brand{
+      display:flex; gap:10px; align-items:center; margin-right:8px;
+      text-decoration:none; color:inherit;
+    }
+    .brand .logo{
+      width:44px; height:44px; display:inline-grid; place-items:center; border-radius:10px;
+      background:linear-gradient(180deg,var(--accent-2),var(--accent-1));
+      box-shadow: 0 6px 18px rgba(46,139,87,0.18);
+      flex:0 0 44px;
+    }
+    .brand h1{font-size:16px; margin:0; font-weight:700; letter-spacing:-0.2px}
+    .brand p{margin:0; font-size:11px; color:var(--muted);}
+
+    nav a{
+      color:#123; text-decoration:none; font-weight:600; font-size:14px;
+      padding:8px 10px; border-radius:8px;
+    }
+    nav a.active{ background: rgba(34,139,34,0.08); color:var(--accent-1) }
+
+    main{margin-top:88px}
+
+    /* Fullscreen Sections */
+    section{
+      min-height:100vh;
+      padding:64px 20px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+    }
+    .container{ width:100%; max-width:var(--maxwidth); margin:0 auto; }
+
+    /* Hero */
+    .hero{
+      display:grid;
+      grid-template-columns: 1fr 420px;
+      gap:40px;
+      align-items:center;
+    }
+    .hero-left h2{
+      margin:0 0 14px 0;
+      font-size:42px;
+      line-height:1.03;
+      letter-spacing:-0.6px;
+    }
+    .hero-left p.lead{
+      margin:0 0 24px 0;
+      color:var(--muted);
+      font-size:17px;
+    }
+    .ctas{ display:flex; gap:12px; flex-wrap:wrap }
+    .btn{
+      background:var(--accent-1); color:white; padding:12px 16px; border-radius:12px; border:0; font-weight:700; cursor:pointer;
+      box-shadow: 0 8px 20px rgba(46,139,87,0.14);
+    }
+    .btn.ghost{ background:transparent; color:var(--accent-1); border:1px solid rgba(46,139,87,0.12); box-shadow:none }
+
+    .hero-right{
+      background: linear-gradient(180deg, rgba(124,196,123,0.14), rgba(46,139,87,0.06));
+      padding:26px; border-radius:20px;
+      box-shadow: var(--shadow);
+      display:flex; flex-direction:column; gap:12px;
+    }
+    .stat{ display:flex; gap:14px; align-items:center }
+    .stat .num{ font-weight:800; font-size:20px; color:var(--accent-1) }
+    .stat .label{ font-size:13px; color:var(--muted) }
+
+    /* Sections content style (blog-like) */
+    .section-title{ display:flex; justify-content:space-between; align-items:end; gap:12px; margin-bottom:18px }
+    .section-title h3{ margin:0; font-size:20px }
+    .lead-muted{ color:var(--muted); font-size:14px }
+
+    /* Core activity card */
+    .card{
+      background:var(--card);
+      border-radius:14px;
+      padding:18px;
+      box-shadow: var(--shadow);
+    }
+    .activity-grid{ display:grid; grid-template-columns: 1fr 320px; gap:20px; align-items:start }
+    .steps{ display:flex; flex-direction:column; gap:10px; }
+    .step{ display:flex; gap:12px; align-items:flex-start }
+    .step .badge{ width:44px; height:44px; border-radius:10px; display:grid; place-items:center; font-weight:700; color:white; background:linear-gradient(180deg,var(--accent-1),var(--accent-2)) }
+    .step p{ margin:0; font-size:14px; color:#234 }
+
+    .map-placeholder{
+      border-radius:12px; height:100%; min-height:220px; display:flex; align-items:center; justify-content:center; color:var(--muted);
+      background: linear-gradient(180deg, rgba(46,139,87,0.06), rgba(124,196,123,0.02)); border:1px dashed rgba(46,139,87,0.08);
+    }
+
+    /* Campaign participation (form) */
+    form .row{ display:flex; gap:10px; margin-bottom:10px }
+    input, textarea, select{
+      width:100%; padding:12px 14px; border-radius:10px; border:1px solid #e6efe6; font-size:14px;
+      background:transparent;
+    }
+    .note{ font-size:13px; color:var(--muted) }
+
+    /* News / Stories as blog cards */
+    .posts{ display:grid; grid-template-columns: repeat(auto-fit,minmax(260px,1fr)); gap:18px }
+    .post{
+      border-radius:12px; overflow:hidden; background:var(--card); box-shadow:var(--shadow);
+      display:flex; flex-direction:column;
+    }
+    .post .thumb{ height:140px; background:linear-gradient(135deg,#e8f6ec,#f7fff7); display:flex; align-items:center; justify-content:center; font-weight:700; color:var(--accent-1) }
+    .post .meta{ padding:14px; flex:1; display:flex; flex-direction:column; gap:8px }
+    .post h4{ margin:0; font-size:16px }
+    .post p{ margin:0; color:var(--muted); font-size:14px }
+
+    /* Footer / Contact / Donate */
+    .contact-grid{ display:grid; grid-template-columns:1fr 340px; gap:20px; align-items:start }
+    .donate{
+      background:linear-gradient(180deg,#fff,#f8fff8); border-radius:12px; padding:16px; box-shadow:var(--shadow);
+    }
+
+    /* small screens */
+    @media (max-width:900px){
+      .hero{ grid-template-columns: 1fr; }
+      .activity-grid{ grid-template-columns: 1fr; }
+      .contact-grid{ grid-template-columns:1fr; }
+      header{ top:12px }
+    }
+
+    /* subtle animations */
+    .fade-in{ opacity:0; transform: translateY(10px); transition: all 650ms cubic-bezier(.2,.9,.3,1); }
+    .fade-in.visible{ opacity:1; transform:none; }
+  </style>
+</head>
+<body>
+
+  <!-- Header / Nav -->
+  <header>
+    <div class="nav-wrap container">
+      <a class="brand" href="#home" aria-label="리브어스 홈">
+        <div class="logo" aria-hidden="true">
+          <!-- SVG Logo: 원형 순환 화살표 안의 새싹 -->
+          <svg width="36" height="36" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-hidden="true">
+            <defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#7CC47B"/><stop offset="1" stop-color="#2E8B57"/></linearGradient></defs>
+            <circle cx="32" cy="32" r="30" stroke="url(#g)" stroke-width="3" fill="rgba(255,255,255,0.06)"/>
+            <path d="M45 14c-2 3-5 5-9 6" stroke="url(#g)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            <!-- 화살표 원순환 -->
+            <path d="M52 32a20 20 0 1 0-3.5 11" stroke="url(#g)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M49.6 45.2 L55 43 L53 37" fill="url(#g)"/>
+            <!-- 새싹 -->
+            <path d="M31 40c0-6 6-10 6-14 0-1.7-.8-3-2-4-3 2-6 4-8 8-3 6 4 10 4 10z" fill="url(#g)"/>
+            <path d="M29 32c0-3 4-6 4-6s-2 4-1 6c-1 0-3 0-3 0z" fill="#fff" opacity="0.08"/>
+          </svg>
+        </div>
+        <div>
+          <h1>리브어스</h1>
+          <p>오늘의 우리가 내일의 지구다</p>
+        </div>
+      </a>
+
+      <nav style="margin-left:auto; display:flex; gap:6px;">
+        <a href="#home" class="nav-link active">소개</a>
+        <a href="#core" class="nav-link">핵심활동</a>
+        <a href="#campaign" class="nav-link">캠페인참여</a>
+        <a href="#news" class="nav-link">뉴스 / 스토리</a>
+        <a href="#support" class="nav-link">후원 / 문의</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- Hero / 소개 -->
+    <section id="home" aria-labelledby="home-title">
+      <div class="container hero">
+        <div class="hero-left fade-in">
+          <h2 id="home-title">리브어스 — 학생이 주도하는 순환형 환경 재단</h2>
+          <p class="lead">작은 발걸음이 모여 지역사회를 바꾸는 순간을 만듭니다. <strong>리턴 프로젝트</strong>로 버려지는 자원을 회수하고, 업사이클링하여 나눔으로 연결합니다.</p>
+
+          <div class="ctas">
+            <button class="btn" onclick="document.querySelector('#campaign').scrollIntoView({behavior:'smooth'})">캠페인 참여하기</button>
+            <button class="btn ghost" onclick="document.querySelector('#core').scrollIntoView({behavior:'smooth'})">핵심활동 보기</button>
+            <button class="btn ghost" onclick="document.querySelector('#support').scrollIntoView({behavior:'smooth'})">후원 / 문의</button>
+          </div>
+
+          <div style="margin-top:22px; display:flex; gap:12px;">
+            <div class="card" style="padding:12px; display:flex; gap:12px; align-items:center">
+              <div style="width:54px;height:54px;border-radius:10px;background:linear-gradient(180deg,var(--accent-2),var(--accent-1)); display:grid;place-items:center; color:white; font-weight:800">R</div>
+              <div>
+                <div style="font-weight:700">리턴 프로젝트</div>
+                <div style="color:var(--muted); font-size:13px">순환·제작·나눔의 학생 주도 캠페인</div>
+              </div>
+            </div>
+            <div class="card" style="padding:12px; display:flex; gap:12px; align-items:center">
+              <div style="width:54px;height:54px;border-radius:10px;background:#fff; border:1px solid rgba(34,139,34,0.06); display:grid;place-items:center; font-weight:700; color:var(--accent-1)">❤</div>
+              <div>
+                <div style="font-weight:700">지역 파트너</div>
+                <div style="color:var(--muted); font-size:13px">학교·카페·복지관과 협력</div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <aside class="hero-right fade-in" aria-hidden="false">
+          <div style="display:flex; justify-content:space-between; align-items:center">
+            <div>
+              <div style="font-size:13px; color:var(--muted)">단체 설립</div>
+              <div style="font-weight:800; font-size:18px">고등학생 주도 · 비영리</div>
+            </div>
+            <div style="text-align:right">
+              <div style="color:var(--muted); font-size:13px">슬로건</div>
+              <div style="font-weight:700">오늘의 우리가 내일의 지구다</div>
+            </div>
+          </div>
+
+          <hr style="border:none; height:1px; background:linear-gradient(90deg, rgba(0,0,0,0.04), rgba(0,0,0,0.01)); margin:12px 0">
+
+          <div class="stat">
+            <div>
+              <div class="num">12</div>
+              <div class="label">활동 학교</div>
+            </div>
+            <div>
+              <div class="num">+350</div>
+              <div class="label">수거된 품목 (kg)</div>
+            </div>
+            <div>
+              <div class="num">4</div>
+              <div class="label">커뮤니티 파트너</div>
+            </div>
+          </div>
+
+          <div style="margin-top:12px; font-size:13px; color:var(--muted)">
+            최신 활동과 리턴 프로젝트의 과정을 웹앱에서 확인하고 직접 참여해 보세요. 학생들의 아이디어가 실제 제품으로 재탄생합니다.
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Core Activity -->
+    <section id="core" aria-labelledby="core-title">
+      <div class="container fade-in">
+        <div class="section-title">
+          <h3 id="core-title">핵심활동 — 리턴 프로젝트 (Return Project)</h3>
+          <div class="lead-muted">수거 → 제작(업사이클) → 나눔까지 학생이 직접 주도합니다.</div>
+        </div>
+
+        <div class="card activity-grid">
+          <div>
+            <p style="margin:0 0 12px 0; color:var(--muted)">리턴 프로젝트는 버려지는 자원에 가치를 더해 다시 지역사회로 환원하는 실천형 교육 프로그램입니다. 아래 단계로 운영됩니다.</p>
+
+            <div class="steps">
+              <div class="step">
+                <div class="badge">1</div>
+                <div>
+                  <strong>수거</strong>
+                  <p class="note">학교·카페·문구점에 리브어스 수거함 설치 → 품목별 분류 (플라스틱, 종이, 헌옷 등)</p>
+                </div>
+              </div>
+
+              <div class="step">
+                <div class="badge">2</div>
+                <div>
+                  <strong>제작 (업사이클)</strong>
+                  <p class="note">학생 디자인 워크숍에서 화분, 에코백, 필통 등 제작(디자인·공예 동아리 협업)</p>
+                </div>
+              </div>
+
+              <div class="step">
+                <div class="badge">3</div>
+                <div>
+                  <strong>나눔</strong>
+                  <p class="note">완성품을 지역 사회복지기관·행사에서 무료로 나누며 환경 메시지를 전달</p>
+                </div>
+              </div>
+
+              <div class="step">
+                <div class="badge">4</div>
+                <div>
+                  <strong>기록 & 공유</strong>
+                  <p class="note">웹앱의 '리턴 맵'에 활동량을 시각화, 참여 후기 업로드</p>
+                </div>
+              </div>
+            </div>
+
+            <div style="margin-top:14px; display:flex; gap:8px;">
+              <button class="btn" onclick="document.querySelector('#campaign').scrollIntoView({behavior:'smooth'})">지금 참여하기</button>
+              <button class="btn ghost" onclick="alert('학교 연계 또는 파트너 문의는 후원/문의 섹션을 이용해주세요.')">파트너 문의</button>
+            </div>
+          </div>
+
+          <div class="map-placeholder" role="img" aria-label="리턴 맵 자리 표시">
+            <div style="text-align:center">
+              <div style="font-weight:700; margin-bottom:6px">리턴 맵</div>
+              <div style="color:var(--muted); font-size:13px">여기에 활동 위치와 수거량이 시각화됩니다.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Campaign Participation -->
+    <section id="campaign" aria-labelledby="campaign-title">
+      <div class="container fade-in">
+        <div class="section-title">
+          <h3 id="campaign-title">캠페인참여 — 리턴 프로젝트 참여 신청</h3>
+          <div class="lead-muted">직접 수거함을 설치하거나 제작 워크숍에 참여하고 싶다면 아래 신청서를 작성하세요.</div>
+        </div>
+
+        <div style="display:grid; grid-template-columns: 1fr 380px; gap:20px;">
+          <div class="card">
+            <form id="participation-form" onsubmit="return handleFormSubmit(event)">
+              <div class="row">
+                <input type="text" id="name" placeholder="이름 (학생 또는 담당자)" required>
+                <input type="text" id="org" placeholder="학교/단체명 (예: OO고등학교)" required>
+              </div>
+              <div class="row">
+                <input type="email" id="email" placeholder="이메일" required>
+                <input type="tel" id="phone" placeholder="연락처 (예: 010-1234-5678)" required>
+              </div>
+
+              <div style="margin-bottom:10px">
+                <label class="note">참여 형태</label>
+                <select id="participationType" required>
+                  <option value="">선택하세요</option>
+                  <option value="collection">수거함 설치/운영</option>
+                  <option value="workshop">제작 워크숍 참여</option>
+                  <option value="volunteer">봉사활동(포장/배분)</option>
+                </select>
+              </div>
+
+              <div style="margin-bottom:10px">
+                <textarea id="message" rows="4" placeholder="참여 관련 간단한 소개나 요청 사항 (선택)"></textarea>
+              </div>
+
+              <div style="display:flex; gap:10px; align-items:center; margin-top:6px;">
+                <button type="submit" class="btn">신청 보내기</button>
+                <div class="note">신청하면 자동으로 확인 메일(샘플)이 발송됩니다.</div>
+              </div>
+            </form>
+          </div>
+
+          <aside class="card" style="display:flex; flex-direction:column; gap:12px;">
+            <div>
+              <strong>참여 팁</strong>
+              <ul style="margin:8px 0 0 18px; color:var(--muted)">
+                <li>수거함은 학생 자치 활동과 연계하면 운영이 수월해요.</li>
+                <li>작은 물건도 모으면 의미있는 제작품이 됩니다.</li>
+                <li>모든 참여는 안전을 최우선으로 — 보호장비 및 지도교사 필수.</li>
+              </ul>
+            </div>
+
+            <div>
+              <strong>자주 묻는 질문</strong>
+              <div style="margin-top:6px; color:var(--muted); font-size:13px">
+                Q. 수거품은 어떻게 처리되나요?<br>
+                A. 분류 후 제작 가능한 품목은 제작에 사용하며, 불가품은 적절히 재활용·처리합니다.
+              </div>
+            </div>
+
+            <div style="margin-top:auto">
+              <div class="note">실제 운영을 위해서는 학교 측 동의와 안전 지침을 반드시 확인하세요.</div>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- News / Stories -->
+    <section id="news" aria-labelledby="news-title">
+      <div class="container fade-in">
+        <div class="section-title">
+          <h3 id="news-title">뉴스 / 스토리</h3>
+          <div class="lead-muted">학생들이 직접 쓴 활동 후기, 제작 사례, 지역 파트너 스토리</div>
+        </div>
+
+        <div class="posts">
+          <!-- sample posts: replace with dynamic content later -->
+          <article class="post">
+            <div class="thumb">업사이클 화분</div>
+            <div class="meta">
+              <h4>헌 플라스틱에서 화분으로 — OO고 제작기</h4>
+              <p>OO고등학교 학생들이 플라스틱 병으로 만든 화분 120개를 지역 보육원에 기부했습니다.</p>
+              <div style="margin-top:auto; display:flex; justify-content:space-between; align-items:center">
+                <div style="color:var(--muted); font-size:13px">작성: 학생 운영팀</div>
+                <button class="btn" style="padding:8px 10px" onclick="openStory('story1')">더보기</button>
+              </div>
+            </div>
+          </article>
+
+          <article class="post">
+            <div class="thumb">수거 캠페인</div>
+            <div class="meta">
+              <h4>지역 카페와 함께한 일회용컵 수거 주간</h4>
+              <p>지역 카페 3곳과 함께 2주간 진행한 수거 캠페인 결과와 인터뷰.</p>
+              <div style="margin-top:auto; display:flex; justify-content:space-between; align-items:center">
+                <div style="color:var(--muted); font-size:13px">작성: 운영진</div>
+                <button class="btn" style="padding:8px 10px" onclick="openStory('story2')">더보기</button>
+              </div>
+            </div>
+          </article>
+
+          <article class="post">
+            <div class="thumb">디자인 워크숍</div>
+            <div class="meta">
+              <h4>업사이클 디자인 워크숍 후기</h4>
+              <p>디자인 동아리와 협력해 열린 워크숍에서 탄생한 10가지 아이템을 소개합니다.</p>
+              <div style="margin-top:auto; display:flex; justify-content:space-between; align-items:center">
+                <div style="color:var(--muted); font-size:13px">작성: 디자이너 멘토</div>
+                <button class="btn" style="padding:8px 10px" onclick="openStory('story3')">더보기</button>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Support / Contact -->
+    <section id="support" aria-labelledby="support-title">
+      <div class="container fade-in">
+        <div class="section-title">
+          <h3 id="support-title">후원 / 문의</h3>
+          <div class="lead-muted">리브어스의 활동을 후원하거나 파트너십을 문의하세요.</div>
+        </div>
+
+        <div class="contact-grid">
+          <div class="card">
+            <p style="margin:0 0 10px 0">후원이나 파트너 문의는 아래 양식을 통해 접수해 주세요. 가능한 빨리 담당자가 연락드립니다.</p>
+
+            <form id="contact-form" onsubmit="return handleContactSubmit(event)">
+              <div class="row">
+                <input type="text" id="cname" placeholder="이름" required>
+                <input type="email" id="cemail" placeholder="이메일" required>
+              </div>
+              <div style="margin-bottom:10px">
+                <input type="text" id="corg" placeholder="기관명 (선택)">
+              </div>
+              <div style="margin-bottom:10px">
+                <textarea id="cmessage" rows="5" placeholder="문의 내용 (후원 제안, 파트너 문의 등)" required></textarea>
+              </div>
+
+              <div style="display:flex; gap:10px; align-items:center">
+                <button class="btn" type="submit">문의 보내기</button>
+                <div class="note">개인정보는 문의 답변 용도로만 사용됩니다.</div>
+              </div>
+            </form>
+          </div>
+
+          <aside class="donate">
+            <h4 style="margin:0 0 8px 0">후원 방법</h4>
+            <p class="note">리브어스는 비영리 청소년 단체입니다. 후원금은 활동 재료비, 워크숍 운영 비용 및 지역 나눔에 사용됩니다.</p>
+
+            <div style="margin-top:12px">
+              <strong>추천 후원 옵션</strong>
+              <ul style="margin:8px 0 0 18px; color:var(--muted)">
+                <li>단발성 물품 후원 (헌옷, 플라스틱, 종이 등)</li>
+                <li>현금 후원 (운영비/재료비)</li>
+                <li>워크숍 멘토 봉사</li>
+              </ul>
+            </div>
+
+            <div style="margin-top:12px">
+              <div style="font-size:13px; color:var(--muted)">계좌(샘플):</div>
+              <div style="font-weight:800; margin-top:6px">은행명 000 / 계좌번호 000-0000-000</div>
+              <div class="note" style="margin-top:6px">후원 시 이메일로 영수증 및 활동 보고를 보내드립니다.</div>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer style="padding:26px 18px; text-align:center; color:var(--muted); font-size:13px;">
+      <div class="container">
+        © 리브어스 (Live Earth) — 오늘의 우리가 내일의 지구다 • 학생 주도 비영리 재단<br>
+        이메일: hello@liveearth.org · 인스타그램: @liveearth_kr
+      </div>
+    </footer>
+
+  </main>
+
+  <!-- Simple modal for story preview -->
+  <div id="modal" style="position:fixed; inset:0; display:none; align-items:center; justify-content:center; z-index:200;">
+    <div style="position:absolute; inset:0; background:rgba(8,10,6,0.48)"></div>
+    <div style="max-width:760px; width:92%; background:white; border-radius:12px; padding:20px; box-shadow:0 20px 60px rgba(0,0,0,0.3); z-index:210;">
+      <button onclick="closeModal()" style="float:right; border:0; background:transparent; font-weight:700; font-size:18px; cursor:pointer">✕</button>
+      <div id="modal-content" style="margin-top:6px; color:#123"></div>
+    </div>
+  </div>
+
+  <script>
+    // Navigation active state on scroll
+    const navLinks = document.querySelectorAll('.nav-link');
+    const sections = [...document.querySelectorAll('section')];
+
+    function onScroll(){
+      const y = window.scrollY + window.innerHeight/3;
+      sections.forEach(sec=>{
+        const top = sec.offsetTop;
+        const bottom = top + sec.offsetHeight;
+        const id = sec.id;
+        const link = document.querySelector(`.nav-link[href="#${id}"]`);
+        if(link){
+          if(y >= top && y < bottom){
+            navLinks.forEach(n=>n.classList.remove('active'));
+            link.classList.add('active');
+          }
+        }
+      });
+    }
+    window.addEventListener('scroll', onScroll, {passive:true});
+    onScroll();
+
+    // Fade-in on scroll
+    const faders = document.querySelectorAll('.fade-in');
+    const appearOptions = { threshold: 0.12 };
+    const appearOnScroll = new IntersectionObserver(function(entries, appearOnScroll){
+      entries.forEach(entry=>{
+        if(entry.isIntersecting){
+          entry.target.classList.add('visible');
+          appearOnScroll.unobserve(entry.target);
+        }
+      });
+    }, appearOptions);
+    faders.forEach(f => appearOnScroll.observe(f));
+
+    // Simple story modal
+    function openStory(id){
+      const content = {
+        story1: `<h3>헌 플라스틱에서 화분으로 — OO고 제작기</h3>
+                 <p>OO고 학생들이 플라스틱 병 120개로 만든 화분을 보육원에 기부했습니다. 아이디어 회의 → 분류 → 컷팅과 페인팅 → 식물 심기까지 전 과정을 학생들이 진행했어요.</p>`,
+        story2: `<h3>지역 카페와 함께한 일회용컵 수거 주간</h3>
+                 <p>지역 카페 3곳과 협업해 수거함을 설치하고 2주간 캠페인을 진행했습니다. 참여자 약 420명, 회수량 85kg 달성.</p>`,
+        story3: `<h3>업사이클 디자인 워크숍 후기</h3>
+                 <p>디자인 동아리와 함께한 워크숍에서 '필통', '미니 화분', '에코백' 등 10가지 시제품을 제작했습니다. 학생들의 창의적 아이디어가 돋보였어요.</p>`
+      };
+      document.getElementById('modal-content').innerHTML = content[id] || "<p>스토리를 불러오지 못했습니다.</p>";
+      document.getElementById('modal').style.display = 'flex';
+    }
+    function closeModal(){ document.getElementById('modal').style.display = 'none'; }
+
+    // Participation form handler (demo)
+    function handleFormSubmit(e){
+      e.preventDefault();
+      const name = document.getElementById('name').value;
+      // mock sending -> show simple modal/alert
+      alert(`${name}님, 참여 신청이 접수되었습니다. 이메일로 확인 메일(샘플)을 보냈습니다.`);
+      e.target.reset();
+      return false;
+    }
+
+    // Contact form handler (demo)
+    function handleContactSubmit(e){
+      e.preventDefault();
+      const name = document.getElementById('cname').value;
+      alert(`${name}님, 문의가 접수되었습니다. 최대 7일 이내에 회신드리겠습니다.`);
+      e.target.reset();
+      return false;
+    }
+
+    // Smooth anchor clicks ensure offset from fixed header
+    document.querySelectorAll('a[href^="#"]').forEach(a=>{
+      a.addEventListener('click', function(e){
+        const href = this.getAttribute('href');
+        if(!href || href === '#') return;
+        const el = document.querySelector(href);
+        if(el){
+          e.preventDefault();
+          const top = el.offsetTop - 70;
+          window.scrollTo({ top, behavior:'smooth' });
+        }
+      });
+    });
+
+    // Accessibility: close modal on ESC
+    document.addEventListener('keydown', function(e){
+      if(e.key === 'Escape') closeModal();
+    });
+
+    // Placeholder: save contact to localStorage (demo)
+    const contactForm = document.getElementById('contact-form');
+    if(contactForm){
+      contactForm.addEventListener('submit', ()=>{
+        // Note: in production, submit to server; here we keep demo local
+        const data = { ts: new Date().toISOString() };
+        try{
+          const existing = JSON.parse(localStorage.getItem('liveearth_contacts')||'[]');
+          existing.push(data);
+          localStorage.setItem('liveearth_contacts', JSON.stringify(existing));
+        }catch(err){}
+      });
+    }
+  </script>
+</body>
+</html>
